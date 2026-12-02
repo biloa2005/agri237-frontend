@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sprout, Store } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { agricultureApi, asList, asRecord, text, numeric, type ApiRecord } from "../../api/agri.api.js";
+import { agricultureApi, asList, asRecord, getAnnouncementPhotos, text, numeric, type ApiRecord } from "../../api/agri.api.js";
+import { AnnouncementImage } from "../../components/app/AnnouncementImage.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
 
 function productName(product: ApiRecord) {
@@ -9,8 +10,7 @@ function productName(product: ApiRecord) {
 }
 
 function productImage(product: ApiRecord) {
-  const image = product.photoUrl ?? product.photo ?? product.imageUrl ?? product.image;
-  return typeof image === "string" ? image : "";
+  return getAnnouncementPhotos(product)[0]?.url ?? "";
 }
 
 export function MarketplacePage() {
@@ -85,7 +85,8 @@ export function MarketplacePage() {
               return (
                 <button className="product-card" key={id || `${productName(product)}-${index}`} onClick={() => id && navigate(`/app/annonces/${encodeURIComponent(id)}`)}>
                   <div className={`product-image product-tone-${index % 4}`}>
-                    {image ? <img src={image} alt="" loading="lazy" /> : <div className="product-placeholder"><Sprout size={38} /><span>{productName(product)}</span></div>}
+                    <AnnouncementImage src={image} alt={productName(product)} />
+                    {!image && <span className="product-placeholder-label">{productName(product)}</span>}
                     <span className="product-category">{text(category.nom, text(product.categorieNom, "Récolte"))}</span>
                   </div>
                   <div className="product-card-body">

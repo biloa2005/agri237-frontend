@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, MapPin, Sprout } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { agricultureApi, type AnnouncementInput } from "../../api/agri.api.js";
+import { agricultureApi, asList, text, type AnnouncementInput, type ApiRecord } from "../../api/agri.api.js";
 import { ErrorState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
 
 const draftKey = "terrea-announcement-draft";
@@ -38,6 +38,26 @@ export function PublishProductPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
+  const [categories, setCategories] = useState<ApiRecord[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState("");
+
+  async function loadCategories() {
+    setCategoriesLoading(true);
+    setCategoriesError("");
+    try {
+      const response = await agricultureApi.listCategories();
+      setCategories(asList(response, ["categories", "items", "results"]));
+    } catch (loadError) {
+      setCategoriesError(getErrorMessage(loadError));
+    } finally {
+      setCategoriesLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadCategories();
+  }, []);
 
   function setField<K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -53,8 +73,8 @@ export function PublishProductPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const categoryId = form.categorieId.trim();
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId)) {
-      setError("Saisissez un UUID valide correspondant à une catégorie existante.");
+    if (!categories.some((category) => text(category.id, text(category._id)) === categoryId)) {
+      setError("Sélectionnez une catégorie existante dans la liste.");
       return;
     }
     setSaving(true);
@@ -124,9 +144,15 @@ export function PublishProductPage() {
             <label className="form-field">Titre du produit *
               <input required minLength={2} maxLength={120} value={form.nom} onChange={(event) => setField("nom", event.target.value)} placeholder="Ex. Maïs jaune séché" />
             </label>
-            <label className="form-field">Identifiant UUID de la catégorie *
-              <input required value={form.categorieId} onChange={(event) => setField("categorieId", event.target.value)} placeholder="00000000-0000-0000-0000-000000000000" />
-              <small>Le Swagger ne documente pas de route de liste des catégories.</small>
+            <label className="form-field">Catégorie *
+              <select required value={form.categorieId} onChange={(event) => setField("categorieId", event.target.value)} disabled={categoriesLoading || Boolean(categoriesError) || categories.length === 0}>
+                <option value="">{categoriesLoading ? "Chargement des catégories…" : categoriesError ? "Catégories indisponibles" : categories.length === 0 ? "Aucune catégorie disponible" : "Choisir une catégorie"}</option>
+                {categories.map((category, index) => {
+                  const categoryId = text(category.id, text(category._id));
+                  return categoryId ? <option key={categoryId} value={categoryId}>{text(category.nom, "Catégorie sans nom")}</option> : <option key={`category-${index}`} disabled value="">Catégorie sans identifiant</option>;
+                })}
+              </select>
+              {categoriesError ? <small className="category-load-error">{categoriesError} <button type="button" className="text-button" onClick={() => void loadCategories()}>Réessayer</button></small> : <small>Choisissez une catégorie existante.</small>}
             </label>
             <label className="form-field">Description détaillée *
               <textarea required minLength={5} maxLength={5000} rows={5} value={form.description} onChange={(event) => setField("description", event.target.value)} placeholder="Décrivez votre récolte, sa provenance et ses particularités…" />

@@ -1,5 +1,10 @@
 import { apiRequest } from "./client.js";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(
+  /\/+$/,
+  ""
+);
+
 export type ApiRecord = Record<string, unknown>;
 
 export interface AnnouncementInput {
@@ -18,6 +23,11 @@ export interface FinanceInput {
   categorie?: string;
   description?: string;
   date?: string;
+}
+
+export interface CategoryInput {
+  nom: string;
+  description: string;
 }
 
 export function asRecord(value: unknown): ApiRecord {
@@ -49,6 +59,39 @@ export function numeric(value: unknown): number {
   return Number.isFinite(number) ? number : 0;
 }
 
+export function resolveApiAssetUrl(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    return new URL(value.trim(), `${API_BASE_URL}/`).toString();
+  } catch {
+    return "";
+  }
+}
+
+export function getAnnouncementPhotos(value: unknown): Array<{ url: string; id: string }> {
+  const product = asRecord(value);
+  if (Array.isArray(product.photos)) {
+    const photos = product.photos
+      .map((photo) => {
+        const record = asRecord(photo);
+        return {
+          url: resolveApiAssetUrl(record.url),
+          id: text(record.id, text(record._id)),
+          primary: record.estPrincipale === true,
+        };
+      })
+      .filter((photo) => photo.url);
+    photos.sort((first, second) => Number(second.primary) - Number(first.primary));
+    if (photos.length) return photos.map(({ url, id }) => ({ url, id }));
+  }
+
+  const legacyImage = product.photoUrl ?? product.imageUrl ?? product.image ?? product.photo;
+  const legacyUrl =
+    typeof legacyImage === "string" ? legacyImage : asRecord(legacyImage).url;
+  const url = resolveApiAssetUrl(legacyUrl);
+  return url ? [{ url, id: "cover" }] : [];
+}
+
 function queryString(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -59,6 +102,29 @@ function queryString(params: Record<string, string | number | undefined>): strin
 }
 
 export const agricultureApi = {
+  listCategories() {
+    return apiRequest<unknown>("/api/categories");
+  },
+  getCategory(id: string) {
+    return apiRequest<unknown>(`/api/categories/${encodeURIComponent(id)}`);
+  },
+  createCategory(input: CategoryInput) {
+    return apiRequest<unknown>("/api/categories", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+  updateCategory(id: string, input: CategoryInput) {
+    return apiRequest<unknown>(`/api/categories/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+  deleteCategory(id: string) {
+    return apiRequest<unknown>(`/api/categories/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  },
   listAnnouncements(params: Record<string, string | number | undefined> = {}) {
     return apiRequest<unknown>(`/api/annonces${queryString(params)}`);
   },

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, MapPin, MessageCircle, Pencil, ShieldCheck, Sprout, Star, Trash2, X } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { agricultureApi, asList, asRecord, numeric, text, type ApiRecord } from "../../api/agri.api.js";
+import { agricultureApi, asList, asRecord, getAnnouncementPhotos, numeric, text, type ApiRecord } from "../../api/agri.api.js";
 import { useAuth } from "../../context/AuthContext.js";
 import { EmptyState, ErrorState, LoadingState, formatCFA, getErrorMessage } from "../../components/app/ui.js";
+import { AnnouncementImage } from "../../components/app/AnnouncementImage.js";
 
 function unwrapProduct(value: unknown): ApiRecord {
   const record = asRecord(value);
@@ -28,11 +29,13 @@ export function ProductDetailPage() {
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [editingReviewId, setEditingReviewId] = useState("");
+  const [selectedPhoto, setSelectedPhoto] = useState("");
 
   const seller = asRecord(product.vendeur ?? product.agriculteur ?? product.utilisateur);
   const sellerId = text(product.vendeurId, text(seller.id));
   const isOwner = Boolean(user?.id && sellerId === user.id);
-  const image = text(product.photoUrl, text(product.photo, text(product.imageUrl, text(product.image))));
+  const photos = getAnnouncementPhotos(product);
+  const image = photos.find((photo) => photo.url === selectedPhoto)?.url ?? photos[0]?.url ?? "";
 
   const loadProduct = useCallback(async () => {
     setLoading(true);
@@ -41,6 +44,7 @@ export function ProductDetailPage() {
       const response = await agricultureApi.getAnnouncement(id);
       const found = unwrapProduct(response);
       setProduct(found);
+      setSelectedPhoto("");
       const farmerId = text(found.vendeurId, text(asRecord(found.vendeur ?? found.agriculteur).id));
       if (farmerId) {
         const reviewResponse = await agricultureApi.listReviews(farmerId);
@@ -167,7 +171,12 @@ export function ProductDetailPage() {
         {isOwner && <div className="detail-owner-actions"><button className="button button-outline" onClick={() => setEditing(true)}><Pencil size={15} /> Modifier</button><button className="button button-outline danger-outline" onClick={() => void deleteProduct()} disabled={busy}><Trash2 size={15} /> Supprimer</button></div>}
       </div>
       <div className="detail-main-grid">
-        <div className="detail-photo-wrap">{image ? <img className="detail-photo" src={image} alt={text(product.nom, "Photo du produit")} /> : <div className="detail-photo-placeholder"><span>Récolte locale</span></div>}</div>
+        <div>
+          <div className="detail-photo-wrap">
+            {image ? <AnnouncementImage key={image} src={image} alt={text(product.nom, "Photo du produit")} className="detail-photo" /> : <div className="detail-photo-placeholder"><span>Récolte locale</span></div>}
+          </div>
+          {photos.length > 1 && <div className="detail-photo-gallery" aria-label="Photos du produit">{photos.map((photo, index) => <button key={photo.id || photo.url} type="button" className={`detail-photo-thumb${image === photo.url ? " selected" : ""}`} onClick={() => setSelectedPhoto(photo.url)} aria-label={`Afficher la photo ${index + 1}`} aria-pressed={image === photo.url}><AnnouncementImage src={photo.url} alt="" /></button>)}</div>}
+        </div>
         <div className="detail-copy">
           <div className="detail-badges"><span className="badge">{text(category.nom, text(product.categorieNom, "Récolte"))}</span><span className={`badge ${product.estDisponible === false ? "badge-muted" : ""}`}>{product.estDisponible === false ? "Indisponible" : "Disponible"}</span></div>
           <h1>{text(product.nom, "Produit agricole")}</h1>

@@ -1,0 +1,812 @@
+openapi: 3.0.3
+info:
+  title: API Marketplace Agricole
+  version: 1.0.0
+  description: >
+    Documentation Swagger (OpenAPI 3.0) du backend Express.js / TypeScript / Prisma / PostgreSQL :
+    Authentification, Annonces agricoles, Finances personnelles (Dépenses & Recettes),
+    Avis sur les agriculteurs, Messagerie (REST + Socket.IO) et Chatbot IA Gemini.
+
+servers:
+  - url: http://localhost:3000
+    description: Serveur local / Docker
+
+tags:
+  - name: Auth
+    description: Inscription et connexion JWT
+  - name: Annonces
+    description: Gestion des produits agricoles et photos optionnelles
+  - name: Finances
+    description: Gestion des dépenses, recettes et bilan financier (FCFA)
+  - name: Avis
+    description: Évaluations et commentaires sur les agriculteurs
+  - name: Messagerie
+    description: Conversations et messages entre utilisateurs
+  - name: Chatbot
+    description: Assistant IA agricole et financier (Google Gemini)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Données invalides
+        errors:
+          type: object
+          additionalProperties: true
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 42
+        totalPages:
+          type: integer
+          example: 3
+
+    AnnonceInput:
+      type: object
+      required:
+        - nom
+        - description
+        - prix
+        - categorieId
+      properties:
+        nom:
+          type: string
+          minLength: 2
+          maxLength: 120
+          example: Maïs jaune sec
+        description:
+          type: string
+          minLength: 5
+          maxLength: 5000
+          example: Maïs bien séché issu de la récolte d'Obala, prêt pour la vente.
+        prix:
+          type: number
+          format: float
+          example: 15000
+        unite:
+          type: string
+          default: kg
+          example: sac 50kg
+        localisation:
+          type: string
+          example: Obala, Centre
+        estDisponible:
+          type: boolean
+          default: true
+          example: true
+        categorieId:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000000
+
+    AnnonceUpdateInput:
+      type: object
+      properties:
+        nom:
+          type: string
+        description:
+          type: string
+        prix:
+          type: number
+        unite:
+          type: string
+        localisation:
+          type: string
+          nullable: true
+        estDisponible:
+          type: boolean
+        categorieId:
+          type: string
+          format: uuid
+        supprimerPhoto:
+          type: boolean
+
+    DepenseInput:
+      type: object
+      required:
+        - libelle
+        - montant
+      properties:
+        libelle:
+          type: string
+          example: Achat engrais NPK
+        montant:
+          type: number
+          example: 25000
+        categorie:
+          type: string
+          example: engrais
+        description:
+          type: string
+          example: Deux sacs d'engrais pour la parcelle de maïs
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-01T08:00:00.000Z"
+
+    RecetteInput:
+      type: object
+      required:
+        - libelle
+        - montant
+      properties:
+        libelle:
+          type: string
+          example: Vente de 10 sacs de maïs
+        montant:
+          type: number
+          example: 150000
+        categorie:
+          type: string
+          example: vente_recolte
+        description:
+          type: string
+          example: Paiement comptant après livraison à Douala
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-01T14:30:00.000Z"
+        produitId:
+          type: string
+          format: uuid
+          nullable: true
+
+    BilanResponse:
+      type: object
+      properties:
+        totalRecettes:
+          type: number
+          example: 150000
+        totalDepenses:
+          type: number
+          example: 25000
+        soldeNet:
+          type: number
+          example: 125000
+
+    AvisInput:
+      type: object
+      required:
+        - agriculteurId
+        - note
+      properties:
+        agriculteurId:
+          type: string
+          format: uuid
+        note:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        commentaire:
+          type: string
+          nullable: true
+          example: Produits frais et livraison ponctuelle.
+
+    AvisUpdateInput:
+      type: object
+      properties:
+        note:
+          type: integer
+          minimum: 1
+          maximum: 5
+        commentaire:
+          type: string
+          nullable: true
+
+    ConversationInput:
+      type: object
+      required:
+        - destinataireId
+      properties:
+        destinataireId:
+          type: string
+          format: uuid
+        produitId:
+          type: string
+          format: uuid
+        messageInitial:
+          type: string
+          example: Bonjour, le sac de maïs est-il toujours disponible ?
+
+    MessageInput:
+      type: object
+      required:
+        - contenu
+      properties:
+        contenu:
+          type: string
+          example: Je peux passer récupérer la commande demain matin.
+
+    ChatbotSessionInput:
+      type: object
+      properties:
+        titre:
+          type: string
+          example: Budget et conservation du maïs
+
+    ChatbotMessageInput:
+      type: object
+      required:
+        - contenu
+      properties:
+        contenu:
+          type: string
+          example: Quel est mon solde actuel et comment bien conserver mon maïs ?
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion utilisateur (récupération du token JWT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, motDePasse]
+              properties:
+                email:
+                  type: string
+                  format: email
+                motDePasse:
+                  type: string
+      responses:
+        "200":
+          description: Connexion réussie
+        "401":
+          description: Identifiants invalides
+
+  /api/annonces:
+    get:
+      tags: [Annonces]
+      summary: Lister les annonces avec filtres et pagination
+      parameters:
+        - in: query
+          name: recherche
+          schema: { type: string }
+        - in: query
+          name: categorieId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: vendeurId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: localisation
+          schema: { type: string }
+        - in: query
+          name: disponible
+          schema: { type: string, enum: ["true", "false"] }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Liste paginée des annonces
+    post:
+      tags: [Annonces]
+      summary: Créer une annonce (avec ou sans photo)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnonceInput"
+          multipart/form-data:
+            schema:
+              type: object
+              required: [nom, description, prix, categorieId]
+              properties:
+                nom: { type: string }
+                description: { type: string }
+                prix: { type: number }
+                unite: { type: string }
+                localisation: { type: string }
+                estDisponible: { type: boolean }
+                categorieId: { type: string, format: uuid }
+                photo:
+                  type: string
+                  format: binary
+                  description: Image JPEG, PNG ou WEBP (5 Mo max)
+      responses:
+        "201":
+          description: Annonce créée
+        "400":
+          description: Données invalides
+        "401":
+          description: Non authentifié
+
+  /api/annonces/{id}:
+    get:
+      tags: [Annonces]
+      summary: Consulter une annonce par ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Détails de l'annonce
+        "404":
+          description: Annonce introuvable
+    patch:
+      tags: [Annonces]
+      summary: Modifier une annonce
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnonceUpdateInput"
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                nom: { type: string }
+                description: { type: string }
+                prix: { type: number }
+                unite: { type: string }
+                localisation: { type: string }
+                estDisponible: { type: boolean }
+                categorieId: { type: string, format: uuid }
+                supprimerPhoto: { type: boolean }
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Annonce mise à jour
+        "403":
+          description: Accès interdit
+        "404":
+          description: Annonce introuvable
+    delete:
+      tags: [Annonces]
+      summary: Supprimer une annonce
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Annonce supprimée
+        "403":
+          description: Accès interdit
+
+  /api/finances/depenses:
+    get:
+      tags: [Finances]
+      summary: Lister les dépenses de l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: categorie
+          schema: { type: string }
+        - in: query
+          name: dateDebut
+          schema: { type: string, format: date }
+        - in: query
+          name: dateFin
+          schema: { type: string, format: date }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Liste des dépenses et total
+    post:
+      tags: [Finances]
+      summary: Ajouter une dépense
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepenseInput"
+      responses:
+        "201":
+          description: Dépense créée
+
+  /api/finances/depenses/{id}:
+    patch:
+      tags: [Finances]
+      summary: Modifier une dépense
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepenseInput"
+      responses:
+        "200":
+          description: Dépense mise à jour
+    delete:
+      tags: [Finances]
+      summary: Supprimer une dépense
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Dépense supprimée
+
+  /api/finances/recettes:
+    get:
+      tags: [Finances]
+      summary: Lister les recettes de l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: categorie
+          schema: { type: string }
+        - in: query
+          name: dateDebut
+          schema: { type: string, format: date }
+        - in: query
+          name: dateFin
+          schema: { type: string, format: date }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Liste des recettes et total
+    post:
+      tags: [Finances]
+      summary: Ajouter une recette
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecetteInput"
+      responses:
+        "201":
+          description: Recette créée
+
+  /api/finances/recettes/{id}:
+    patch:
+      tags: [Finances]
+      summary: Modifier une recette
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecetteInput"
+      responses:
+        "200":
+          description: Recette mise à jour
+    delete:
+      tags: [Finances]
+      summary: Supprimer une recette
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Recette supprimée
+
+  /api/finances/bilan:
+    get:
+      tags: [Finances]
+      summary: Consulter le bilan financier (recettes, dépenses, solde net)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: dateDebut
+          schema: { type: string, format: date }
+        - in: query
+          name: dateFin
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Bilan financier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BilanResponse"
+
+  /api/avis/agriculteur/{agriculteurId}:
+    get:
+      tags: [Avis]
+      summary: Lister les avis et la note moyenne d'un agriculteur
+      parameters:
+        - in: path
+          name: agriculteurId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Avis et moyenne des notes
+
+  /api/avis:
+    post:
+      tags: [Avis]
+      summary: Publier un avis sur un agriculteur (1 seul avis par auteur/agriculteur)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvisInput"
+      responses:
+        "201":
+          description: Avis publié
+        "409":
+          description: Avis déjà existant
+
+  /api/avis/{id}:
+    patch:
+      tags: [Avis]
+      summary: Modifier son avis
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvisUpdateInput"
+      responses:
+        "200":
+          description: Avis mis à jour
+    delete:
+      tags: [Avis]
+      summary: Supprimer son avis
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Avis supprimé
+
+  /api/conversations:
+    get:
+      tags: [Messagerie]
+      summary: Lister les conversations de l'utilisateur
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Liste des conversations
+    post:
+      tags: [Messagerie]
+      summary: Créer ou récupérer une conversation existante
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Conversation créée ou récupérée
+
+  /api/conversations/{id}/messages:
+    get:
+      tags: [Messagerie]
+      summary: Lister les messages d'une conversation
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 30 }
+      responses:
+        "200":
+          description: Messages paginés
+    post:
+      tags: [Messagerie]
+      summary: Envoyer un message (texte ou avec image optionnelle)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+          multipart/form-data:
+            schema:
+              type: object
+              required: [contenu]
+              properties:
+                contenu: { type: string }
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Message envoyé
+
+  /api/conversations/messages/{messageId}:
+    delete:
+      tags: [Messagerie]
+      summary: Supprimer un de ses propres messages
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Message supprimé
+
+  /api/chatbot/sessions:
+    get:
+      tags: [Chatbot]
+      summary: Lister les sessions de chatbot de l'utilisateur
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Liste des sessions
+    post:
+      tags: [Chatbot]
+      summary: Créer une nouvelle session de chatbot
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatbotSessionInput"
+      responses:
+        "201":
+          description: Session créée
+
+  /api/chatbot/sessions/{sessionId}:
+    delete:
+      tags: [Chatbot]
+      summary: Supprimer une session de chatbot
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Session supprimée
+
+  /api/chatbot/sessions/{sessionId}/messages:
+    get:
+      tags: [Chatbot]
+      summary: Récupérer l'historique d'une session de chatbot
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Historique des messages
+    post:
+      tags: [Chatbot]
+      summary: Envoyer un message au chatbot Gemini (avec contexte financier)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatbotMessageInput"
+      responses:
+        "201":
+          description: Réponse générée par Gemini et sauvegardée
+

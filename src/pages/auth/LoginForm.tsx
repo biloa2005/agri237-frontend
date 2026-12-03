@@ -73,7 +73,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   }
 
   return (
-    <main className="min-h-screen w-full bg-white lg:grid lg:grid-cols-[46%_54%]">
+    <main className="h-dvh w-full overflow-hidden bg-white lg:grid lg:grid-cols-[46%_54%]">
 
       {/* ========================================
           PARTIE GAUCHE : IDENTITÉ VISUELLE
@@ -136,7 +136,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
           PARTIE DROITE : FORMULAIRE
       ======================================== */}
 
-      <section className="relative flex min-h-screen flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 xl:px-20">
+      <section className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden px-6 py-3 sm:px-12 sm:py-6 lg:px-16 xl:px-20">
 
         {/* Header */}
         <header className="flex items-center justify-between">
@@ -159,7 +159,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
             <button
               type="button"
               onClick={onSwitchToRegister}
-              className="font-semibold text-emerald-800 transition hover:text-emerald-600"
+              className="text-base font-bold text-green-700 transition hover:text-green-600"
             >
               S'inscrire
             </button>
@@ -169,12 +169,12 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
 
         {/* Formulaire centré */}
-        <div className="mx-auto w-full max-w-[520px] py-12">
+        <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col justify-center py-3 sm:py-6">
 
           {/* Titre */}
-          <div className="mb-9">
+          <div className="mb-5">
 
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50">
+            <div className="mb-5 hidden h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 lg:flex">
               <Sprout className="h-6 w-6 text-emerald-800" />
             </div>
 
@@ -203,7 +203,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
           {/* Formulaire */}
           <form
             onSubmit={handleSubmit}
-            className="space-y-6"
+            className="space-y-4"
             noValidate
           >
 
@@ -334,7 +334,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
           </form>
 
-          <div className="my-6 flex items-center gap-4 text-xs text-slate-400">
+          <div className="my-4 flex items-center gap-4 text-xs text-slate-400">
             <span className="h-px flex-1 bg-slate-200" />
             <span>ou continuer avec</span>
             <span className="h-px flex-1 bg-slate-200" />
@@ -342,19 +342,35 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
           <a
             href={getApiUrl("/api/auth/google")}
-            className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:shadow-md"
           >
-            <span
+            <svg
               aria-hidden="true"
-              className="text-lg font-bold text-blue-600"
+              className="h-5 w-5"
+              viewBox="0 0 48 48"
             >
-              G
-            </span>
+              <path
+                fill="#4285F4"
+                d="M43.611 20.083H42V20H24v8h11.303C33.654 32.658 29.198 36 24 36c-6.627 0-12-5.373-12-12S17.373 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.258 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M6.306 14.691 12.88 19.51C14.659 15.108 18.966 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.258 4 24 4 16.318 4 9.656 8.337 6.306 14.691Z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 44c5.166 0 9.86-1.977 13.409-5.197l-6.19-5.238C29.146 35.359 26.715 36 24 36c-5.177 0-9.62-3.317-11.283-7.946l-6.525 5.027C9.575 39.556 16.227 44 24 44Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M43.611 20.083H42V20H24v8h11.303a12.02 12.02 0 0 1-4.09 5.565l6.19 5.238C36.965 39.104 44 34 44 24c0-1.341-.138-2.65-.389-3.917Z"
+              />
+            </svg>
             Continuer avec Google
           </a>
 
           {/* Sécurité */}
-          <div className="mt-7 flex items-center justify-center gap-2 text-xs text-slate-500">
+          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
 
             <ShieldCheck className="h-4 w-4 text-emerald-700" />
 

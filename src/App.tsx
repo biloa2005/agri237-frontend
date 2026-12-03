@@ -2,6 +2,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.js";
 import { AuthPage } from "./pages/auth/AuthPage.js";
+import { GoogleAuthCallback } from "./pages/auth/GoogleAuthCallback.js";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute.js";
 import { RoleRedirect } from "./components/auth/RoleRedirect.js";
 import { DashboardUserPage } from "./pages/app/DashboardUserPage.js";
@@ -21,6 +22,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<RoleRedirect />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/auth/callback" element={<GoogleAuthCallback />} />
 
           <Route
             path="/app"

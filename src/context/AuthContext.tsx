@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  getCurrentUserApi,
   loginApi,
   registerApi,
   type AuthUser,
@@ -54,6 +55,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
+  completeGoogleLogin: (token: string) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -91,9 +93,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
+  const completeGoogleLogin = useCallback(async (googleToken: string) => {
+    setStoredToken(googleToken);
+    setToken(googleToken);
+
+    try {
+      const currentUser = await getCurrentUserApi(googleToken);
+      setStoredUser(currentUser);
+      setUser(currentUser);
+      return currentUser;
+    } catch (error) {
+      setStoredToken(null);
+      setStoredUser(null);
+      setToken(null);
+      setUser(null);
+      throw error;
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
-      value={{ user, token, isLoading, login, register, logout }}
+      value={{
+        user,
+        token,
+        isLoading,
+        login,
+        register,
+        completeGoogleLogin,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

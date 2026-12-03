@@ -10,6 +10,7 @@ export interface AuthUser {
   telephone?: string | null;
   role: UserRole;
   estAgriculteur: boolean;
+  estActif?: boolean;
   photoUrl?: string | null;
   adresse?: string | null;
 }
@@ -64,9 +65,12 @@ export async function registerApi(payload: RegisterPayload) {
   return normalizeAuthResponse(raw);
 }
 
-export async function getCurrentUserApi() {
+export async function getCurrentUserApi(token?: string) {
   const raw = await apiRequest<{ user?: AuthUser; utilisateur?: AuthUser }>(
-    "/api/auth/me"
+    "/api/auth/me",
+    token
+      ? { headers: { Authorization: `Bearer ${token}` } }
+      : undefined
   );
   const user = raw.user || raw.utilisateur;
   if (!user) {

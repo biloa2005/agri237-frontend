@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -14,7 +14,7 @@ import {
   getRedirectPathByRole,
 } from "../../context/AuthContext.js";
 
-import type { ApiError } from "../../api/client.js";
+import { getApiUrl, type ApiError } from "../../api/client.js";
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
@@ -23,6 +23,7 @@ interface LoginFormProps {
 export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // Logique de connexion conservée
   const [email, setEmail] = useState("");
@@ -33,6 +34,14 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   const [fieldErrors, setFieldErrors] = useState<
     Record<string, string[]>
   >({});
+  const oauthError = searchParams.get("error");
+  const displayedError =
+    errorMsg ??
+    (oauthError
+      ? oauthError === "access_denied"
+        ? "La connexion Google a été annulée."
+        : "La connexion Google a échoué. Veuillez réessayer."
+      : null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -181,12 +190,12 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
 
           {/* Erreur globale */}
-          {errorMsg && (
+          {displayedError && (
             <div
               role="alert"
               className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
             >
-              {errorMsg}
+              {displayedError}
             </div>
           )}
 
@@ -325,6 +334,24 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
           </form>
 
+          <div className="my-6 flex items-center gap-4 text-xs text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            <span>ou continuer avec</span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <a
+            href={getApiUrl("/api/auth/google")}
+            className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+          >
+            <span
+              aria-hidden="true"
+              className="text-lg font-bold text-blue-600"
+            >
+              G
+            </span>
+            Continuer avec Google
+          </a>
 
           {/* Sécurité */}
           <div className="mt-7 flex items-center justify-center gap-2 text-xs text-slate-500">

@@ -17,6 +17,10 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
+export function getApiUrl(endpoint: string): string {
+  return `${API_BASE_URL}${endpoint}`;
+}
+
 export interface ApiError extends Error {
   status: number;
   fieldErrors?: Record<string, string[]>;

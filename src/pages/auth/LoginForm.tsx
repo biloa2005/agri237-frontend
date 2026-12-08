@@ -303,6 +303,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
               <button
                 type="button"
+                onClick={() => navigate("/mot-de-passe-oublie")}
                 className="text-sm font-semibold text-emerald-800 transition hover:text-emerald-600"
               >
                 Mot de passe oublié ?

@@ -78,3 +78,17 @@ export async function getCurrentUserApi(token?: string) {
   }
   return user;
 }
+
+export function requestPasswordReset(email: string) {
+  return apiRequest<unknown>("/api/password-reset/forgot", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(token: string, motDePasse: string) {
+  return apiRequest<unknown>("/api/password-reset/reset", {
+    method: "POST",
+    body: JSON.stringify({ token, motDePasse }),
+  });
+}

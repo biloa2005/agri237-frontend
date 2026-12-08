@@ -14,6 +14,7 @@ import { AssistantPage } from "./pages/app/AssistantPage.js";
 import { HealthPage } from "./pages/app/HealthPage.js";
 import { PublishProductPage } from "./pages/app/PublishProductPage.js";
 import { ProductDetailPage } from "./pages/app/ProductDetailPage.js";
+import { PasswordResetPage } from "./pages/auth/PasswordResetPage.js";
 
 export function App() {
   return (
@@ -23,6 +24,8 @@ export function App() {
           <Route path="/" element={<RoleRedirect />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/login" element={<AuthPage />} />
+          <Route path="/mot-de-passe-oublie" element={<PasswordResetPage />} />
+          <Route path="/password-reset" element={<PasswordResetPage />} />
           <Route path="/auth/callback" element={<GoogleAuthCallback />} />
 
           <Route

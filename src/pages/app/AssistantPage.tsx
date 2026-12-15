@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Plus, Send, Sparkles, Sprout, Trash2, UserRound, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { agricultureApi, asList, asRecord, text, type ApiRecord } from "../../api/agri.api.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, getErrorMessage } from "../../components/app/ui.js";
@@ -9,6 +10,7 @@ function getId(record: ApiRecord) {
 }
 
 export function AssistantPage() {
+  const navigate = useNavigate();
   const [sessions, setSessions] = useState<ApiRecord[]>([]);
   const [activeId, setActiveId] = useState("");
   const [messages, setMessages] = useState<ApiRecord[]>([]);
@@ -116,7 +118,7 @@ export function AssistantPage() {
   return (
     <section className="page-enter">
       <PageHeading title="Un coup de main, au fil des saisons." subtitle="Votre assistant pour comprendre, prévenir et mieux conserver."
-        action={<button className="button button-outline" onClick={() => setNewSessionOpen(true)}><Plus size={17} /> Nouvelle discussion</button>} />
+        action={<button className="button button-outline" onClick={() => navigate("/app/sante")}><Sprout size={17} /> Santé des cultures</button>} />
       {error && <ErrorState message={error} onRetry={() => activeId ? void loadMessages(activeId) : void loadSessions()} />}
       {loading ? <LoadingState label="Préparation de votre assistant…" /> : <div className="assistant-layout">
         <section className="panel assistant-chat">

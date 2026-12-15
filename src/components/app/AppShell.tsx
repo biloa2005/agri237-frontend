@@ -16,7 +16,6 @@ import { useAuth } from "../../context/AuthContext.js";
 const navigation = [
   { to: "/app", label: "Marché", icon: Store, end: true },
   { to: "/app/finances", label: "Finances", icon: BarChart3 },
-  { to: "/app/sante", label: "Santé des cultures", icon: Sprout },
   { to: "/app/messages", label: "Messages", icon: MessageCircle },
   { to: "/app/assistant", label: "Assistant agricole", icon: Sparkles },
 ];
@@ -24,7 +23,7 @@ const navigation = [
 const routeNames: Record<string, string> = {
   "/app": "Marketplace",
   "/app/finances": "Mon exploitation / Finances",
-  "/app/sante": "Mon exploitation / Santé des cultures",
+  "/app/sante": "Assistant agricole / Santé des cultures",
   "/app/messages": "Messagerie",
   "/app/assistant": "Assistant agricole",
   "/app/annonces/new": "Marketplace / Nouvelle annonce",
@@ -60,6 +59,13 @@ export function AppShell() {
               {label === "Messages" && <span className="nav-count">•</span>}
             </NavLink>
           ))}
+          <NavLink
+            to="/app/sante"
+            className={({ isActive }) => `nav-sub-link${isActive ? " active" : ""}`}
+          >
+            <Sprout size={16} strokeWidth={1.9} />
+            <span>Santé des cultures</span>
+          </NavLink>
         </nav>
         <button className="button button-primary sidebar-publish" onClick={() => navigate("/app/annonces/new")}>
           <Plus size={18} /> Publier un produit
@@ -109,7 +115,7 @@ export function AppShell() {
       </div>
 
       <nav className="mobile-nav" aria-label="Navigation mobile">
-        {navigation.map(({ to, label, icon: Icon, end }) => (
+        {navigation.slice(0, 2).map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -118,12 +124,24 @@ export function AppShell() {
             className={({ isActive }) => `mobile-nav-link${isActive ? " active" : ""}`}
           >
             <Icon size={19} />
-            <span>{label === "Santé des cultures" ? "Santé" : label === "Assistant agricole" ? "Assistant" : label}</span>
+            <span>{label === "Assistant agricole" ? "Assistant" : label}</span>
           </NavLink>
         ))}
         <button className="mobile-nav-link mobile-add" onClick={() => navigate("/app/annonces/new")} aria-label="Publier un produit">
           <Plus size={19} /><span>Publier</span>
         </button>
+        {navigation.slice(2).map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            aria-label={label}
+            className={({ isActive }) => `mobile-nav-link${isActive ? " active" : ""}`}
+          >
+            <Icon size={19} />
+            <span>{label === "Assistant agricole" ? "Assistant" : label}</span>
+          </NavLink>
+        ))}
       </nav>
     </div>
   );

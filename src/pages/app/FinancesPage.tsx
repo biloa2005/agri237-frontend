@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, ReceiptText, Trash2, TrendingUp, Wallet, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { agricultureApi, asList, asRecord, numeric, text, type ApiRecord } from "../../api/agri.api.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
@@ -146,7 +147,7 @@ export function FinancesPage() {
             </tbody></table></div>}
         </section>
       </>}
-      {modalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModalOpen(false); setSelectedOperation(null); } }}>
+      {modalOpen && createPortal(<div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModalOpen(false); setSelectedOperation(null); } }}>
         <section className="modal-card operation-modal" role="dialog" aria-modal="true" aria-labelledby="operation-modal-title">
           <div className="modal-heading"><div><span className="eyebrow">SUIVI FINANCIER</span><h2 id="operation-modal-title">{selectedOperation ? "Modifier l’opération" : "Ajouter une opération"}</h2></div><button className="icon-button" onClick={() => { setModalOpen(false); setSelectedOperation(null); }} aria-label="Fermer"><X size={19} /></button></div>
           {!selectedOperation && <div className="segmented-control"><button className={kind === "recette" ? "selected" : ""} type="button" onClick={() => setKind("recette")}>Recette</button><button className={kind === "depense" ? "selected" : ""} type="button" onClick={() => setKind("depense")}>Dépense</button></div>}
@@ -169,7 +170,7 @@ export function FinancesPage() {
             <button type="submit" className="button button-primary button-full" disabled={saving}>{saving ? "Enregistrement…" : selectedOperation ? "Enregistrer les modifications" : "Enregistrer l’opération"}</button>
           </form>
         </section>
-      </div>}
+      </div>, document.body)}
     </section>
   );
 }

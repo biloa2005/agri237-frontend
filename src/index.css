@@ -410,6 +410,12 @@ td.transaction-title { color: var(--ink); font-weight: 550; }
 .admin-top-actions { gap: 8px; }
 .admin-user { margin-right: 5px; color: var(--muted); font-size: 11px; }
 .admin-content { width: 100%; max-width: 1150px; margin: 0 auto; padding: 34px clamp(16px, 4vw, 40px) 55px; }
+.admin-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.admin-stat-card { display: grid; min-width: 0; gap: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 15px 17px; }
+.admin-stat-card > span { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.admin-stat-card > span svg { color: var(--green); }
+.admin-stat-card > strong { color: var(--green); font-size: 25px; line-height: 1.15; }
+.admin-stat-card > small { color: var(--muted); font-size: 10px; line-height: 1.4; }
 .admin-category-panel { padding: 20px; }
 .admin-category-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 13px; }
 .admin-category-panel-heading h2 { margin: 0; font-size: 15px; }
@@ -471,6 +477,9 @@ td.transaction-title { color: var(--ink); font-weight: 550; }
   .admin-user { display: none; }
   .admin-top-actions .button { min-height: 37px; flex: 1; padding-inline: 8px; font-size: 10px; }
   .admin-content { padding: 22px 14px 40px; }
+  .admin-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .admin-stat-card { padding: 12px; }
+  .admin-stat-card:last-child { grid-column: 1 / -1; }
   .admin-category-panel { padding: 14px; }
   .admin-category-item { gap: 8px; }
   .admin-category-actions .icon-button { width: 31px; }
@@ -602,4 +611,27 @@ td.transaction-title { color: var(--ink); font-weight: 550; }
   .auth-login-content > .my-4 { margin-block: 9px; }
   .auth-login-content > .mt-4 { margin-top: 9px; }
   .auth-login-panel footer { display: none; }
+}
+
+@media (max-width: 620px) {
+  .modal-backdrop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .modal-card {
+    width: min(100%, 470px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    flex: 0 1 auto;
+    margin-block: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+  }
 }

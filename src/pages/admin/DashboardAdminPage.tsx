@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, FolderTree, LogOut, Pencil, Plus, Shield, Trash2, X } from "lucide-react";
+import { ArrowLeft, FolderTree, LogOut, Megaphone, Pencil, Plus, Shield, Trash2, Users, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { agricultureApi, asList, text, type ApiRecord } from "../../api/agri.api.js";
+import { createPortal } from "react-dom";
+import { agricultureApi, asList, asRecord, numeric, text, type ApiRecord } from "../../api/agri.api.js";
 import { ErrorState, LoadingState, PageHeading, getErrorMessage } from "../../components/app/ui.js";
 import { useAuth } from "../../context/AuthContext.js";
 
@@ -13,6 +14,7 @@ export function DashboardAdminPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [categories, setCategories] = useState<ApiRecord[]>([]);
+  const [announcementCount, setAnnouncementCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -22,14 +24,23 @@ export function DashboardAdminPage() {
 
   const loadCategories = useCallback(async () => {
     setError("");
-    try {
-      const response = await agricultureApi.listCategories();
-      setCategories(asList(response, ["categories", "items", "results"]));
-    } catch (loadError) {
-      setError(getErrorMessage(loadError));
-    } finally {
-      setLoading(false);
+    const [categoryResult, announcementResult] = await Promise.allSettled([
+      agricultureApi.listCategories(),
+      agricultureApi.listAnnouncements({ page: 1, limit: 1 }),
+    ]);
+    if (categoryResult.status === "fulfilled") {
+      setCategories(asList(categoryResult.value, ["categories", "items", "results"]));
+    } else {
+      setError(getErrorMessage(categoryResult.reason));
     }
+    if (announcementResult.status === "fulfilled") {
+      const pagination = asRecord(asRecord(announcementResult.value).pagination);
+      const total = pagination.total ?? pagination.totalItems ?? pagination.totalCount;
+      setAnnouncementCount(total === undefined || total === null ? null : numeric(total));
+    } else {
+      setAnnouncementCount(null);
+    }
+    setLoading(false);
   }, []);
 
   useEffect(() => { void loadCategories(); }, [loadCategories]);
@@ -104,6 +115,11 @@ export function DashboardAdminPage() {
           subtitle="Créez et gérez les catégories disponibles pour les annonces des producteurs."
           action={<button className="button button-primary" onClick={openCreate}><Plus size={17} /> Nouvelle catégorie</button>}
         />
+        <section className="admin-stats-grid" aria-label="Indicateurs de la plateforme">
+          <article className="admin-stat-card"><span><Megaphone size={18} /> Annonces</span><strong>{announcementCount ?? "—"}</strong><small>Nombre total publié</small></article>
+          <article className="admin-stat-card"><span><FolderTree size={18} /> Catégories</span><strong>{loading ? "—" : categories.length}</strong><small>Catégories du marché</small></article>
+          <article className="admin-stat-card"><span><Users size={18} /> Utilisateurs</span><strong>—</strong><small>Compteur non fourni par l’API</small></article>
+        </section>
         {error && <ErrorState message={error} onRetry={() => void loadCategories()} />}
         {loading ? <LoadingState label="Chargement des catégories…" /> : categories.length === 0 && !error ? (
           <section className="panel admin-empty">
@@ -137,7 +153,7 @@ export function DashboardAdminPage() {
           </section>
         )}
       </main>
-      {modalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModalOpen(false); setEditing(null); } }}>
+      {modalOpen && createPortal(<div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModalOpen(false); setEditing(null); } }}>
         <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
           <div className="modal-heading">
             <div><span className="eyebrow">ADMINISTRATION</span><h2 id="category-modal-title">{editing ? "Modifier la catégorie" : "Créer une catégorie"}</h2></div>
@@ -154,7 +170,7 @@ export function DashboardAdminPage() {
           </form>
           {editingId && <p className="admin-edit-note">Les annonces existantes conservent leur catégorie. La suppression est refusée par le serveur si des produits y sont liés.</p>}
         </section>
-      </div>}
+      </div>, document.body)}
     </div>
   );
 }

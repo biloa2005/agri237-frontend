@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Plus, Send, Sparkles, Sprout, Trash2, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { agricultureApi, asList, asRecord, text, type ApiRecord } from "../../api/agri.api.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, getErrorMessage } from "../../components/app/ui.js";
@@ -152,12 +153,12 @@ export function AssistantPage() {
           <section className="expert-note"><BookOpen size={19} /><div><strong>Besoin d’un regard expert ?</strong><p>Un doute persiste ? Échangez avec un conseiller agricole local.</p></div></section>
         </aside>
       </div>}
-      {newSessionOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setNewSessionOpen(false); }}>
+      {newSessionOpen && createPortal(<div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setNewSessionOpen(false); }}>
         <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="new-session-title">
           <div className="modal-heading"><div><span className="eyebrow">ASSISTANT TERREA</span><h2 id="new-session-title">Nouvelle discussion</h2></div><button className="icon-button" onClick={() => setNewSessionOpen(false)} aria-label="Fermer"><X size={19} /></button></div>
           <form className="stack-form" onSubmit={(event) => void createSession(event)}><label className="form-field">Sujet de la discussion<input name="title" maxLength={100} placeholder="Ex. Conservation des tomates" /></label><button className="button button-primary button-full" type="submit">Créer la discussion <ArrowRight size={16} /></button></form>
         </section>
-      </div>}
+      </div>, document.body)}
     </section>
   );
 }

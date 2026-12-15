@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, ReceiptText, Trash2, TrendingUp, Wallet, X } from "lucide-react";
+import toast from "react-hot-toast";
 import { agricultureApi, asList, asRecord, numeric, text, type ApiRecord } from "../../api/agri.api.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
 
@@ -77,9 +78,10 @@ export function FinancesPage() {
       }
       setSelectedOperation(null);
       setModalOpen(false);
+      toast.success(selectedOperation ? "Opération mise à jour." : kind === "recette" ? "Recette enregistrée." : "Dépense enregistrée.");
       await reload();
     } catch (saveError) {
-      setError(getErrorMessage(saveError));
+      toast.error(getErrorMessage(saveError));
     } finally {
       setSaving(false);
     }
@@ -93,9 +95,10 @@ export function FinancesPage() {
     try {
       if (type === "recette") await agricultureApi.deleteIncome(id);
       else await agricultureApi.deleteExpense(id);
+      toast.success("Opération supprimée.");
       await reload();
     } catch (deleteError) {
-      setError(getErrorMessage(deleteError));
+      toast.error(getErrorMessage(deleteError));
     } finally {
       setDeletingId("");
     }
@@ -144,7 +147,7 @@ export function FinancesPage() {
         </section>
       </>}
       {modalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModalOpen(false); setSelectedOperation(null); } }}>
-        <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="operation-modal-title">
+        <section className="modal-card operation-modal" role="dialog" aria-modal="true" aria-labelledby="operation-modal-title">
           <div className="modal-heading"><div><span className="eyebrow">SUIVI FINANCIER</span><h2 id="operation-modal-title">{selectedOperation ? "Modifier l’opération" : "Ajouter une opération"}</h2></div><button className="icon-button" onClick={() => { setModalOpen(false); setSelectedOperation(null); }} aria-label="Fermer"><X size={19} /></button></div>
           {!selectedOperation && <div className="segmented-control"><button className={kind === "recette" ? "selected" : ""} type="button" onClick={() => setKind("recette")}>Recette</button><button className={kind === "depense" ? "selected" : ""} type="button" onClick={() => setKind("depense")}>Dépense</button></div>}
           <form className="stack-form" onSubmit={(event) => void addOperation(event)}>

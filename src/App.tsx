@@ -15,6 +15,7 @@ import { HealthPage } from "./pages/app/HealthPage.js";
 import { PublishProductPage } from "./pages/app/PublishProductPage.js";
 import { ProductDetailPage } from "./pages/app/ProductDetailPage.js";
 import { PasswordResetPage } from "./pages/auth/PasswordResetPage.js";
+import { Toaster } from "react-hot-toast";
 
 export function App() {
   return (
@@ -56,6 +57,23 @@ export function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            duration: 4000,
+            success: { duration: 3200 },
+            error: { duration: 5500 },
+            style: {
+              maxWidth: "calc(100vw - 24px)",
+              border: "1px solid #dce5da",
+              borderRadius: "10px",
+              background: "#fff",
+              color: "#1d382b",
+              fontSize: "13px",
+              boxShadow: "0 12px 32px #14251d20",
+            },
+          }}
+        />
       </AuthProvider>
     </BrowserRouter>
   );

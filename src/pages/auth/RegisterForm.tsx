@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   Eye,
   EyeOff,
@@ -46,7 +47,6 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmationError, setConfirmationError] = useState<string | null>(null);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -83,15 +83,12 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    setErrorMsg(null);
     setConfirmationError(null);
     setFieldErrors({});
 
     // Validation du mot de passe avant le backend
     if (!isPasswordValid) {
-      setErrorMsg(
-        "Votre mot de passe ne respecte pas toutes les exigences de sécurité."
-      );
+      toast.error("Votre mot de passe ne respecte pas toutes les exigences de sécurité.", { id: "register-validation-error" });
       return;
     }
 
@@ -122,7 +119,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     } catch (err) {
       const apiErr = err as ApiError;
 
-      setErrorMsg(apiErr.message || "Impossible de créer le compte.");
+      toast.error(apiErr.message || "Impossible de créer le compte.", { id: "register-error" });
 
       if (apiErr.fieldErrors) {
         setFieldErrors(apiErr.fieldErrors);
@@ -219,7 +216,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           PARTIE DROITE : INSCRIPTION
       ===================================== */}
 
-      <section className="flex min-h-screen flex-col px-5 py-7 sm:px-10 lg:px-14 xl:px-20">
+      <section className="auth-register-panel flex min-h-screen flex-col px-5 py-7 sm:px-10 lg:px-14 xl:px-20">
 
         {/* Header */}
         <header className="flex items-center justify-between">
@@ -250,7 +247,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
 
         {/* Contenu */}
-        <div className="mx-auto w-full max-w-[560px] py-10">
+        <div className="auth-register-content mx-auto w-full max-w-[560px] py-10">
 
           {/* Titre */}
           <div className="mb-8">
@@ -271,16 +268,6 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
 
           {/* Erreur globale */}
-          {errorMsg && (
-            <div
-              role="alert"
-              className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {errorMsg}
-            </div>
-          )}
-
-
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
 
             {/* PROFIL */}

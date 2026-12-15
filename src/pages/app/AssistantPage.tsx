@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Plus, Send, Sparkles, Sprout, Trash2, UserRound, X } from "lucide-react";
+import toast from "react-hot-toast";
 import { agricultureApi, asList, asRecord, text, type ApiRecord } from "../../api/agri.api.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, getErrorMessage } from "../../components/app/ui.js";
 
@@ -62,8 +63,9 @@ export function AssistantPage() {
       await loadSessions();
       if (id) setActiveId(id);
       setNewSessionOpen(false);
+      toast.success("Discussion créée.");
     } catch (createError) {
-      setError(getErrorMessage(createError));
+      toast.error(getErrorMessage(createError));
     }
   }
 
@@ -87,7 +89,7 @@ export function AssistantPage() {
       await agricultureApi.sendAssistantMessage(sessionId, content);
       await Promise.all([loadMessages(sessionId), loadSessions()]);
     } catch (sendError) {
-      setError(getErrorMessage(sendError));
+      toast.error(getErrorMessage(sendError));
       setDraft(content);
     } finally {
       setSending(false);
@@ -103,8 +105,9 @@ export function AssistantPage() {
         setMessages([]);
       }
       await loadSessions();
+      toast.success("Discussion supprimée.");
     } catch (deleteError) {
-      setError(getErrorMessage(deleteError));
+      toast.error(getErrorMessage(deleteError));
     }
   }
 

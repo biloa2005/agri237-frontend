@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sprout, Store } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { agricultureApi, asList, asRecord, getAnnouncementPhotos, text, numeric, type ApiRecord } from "../../api/agri.api.js";
@@ -25,6 +25,8 @@ export function MarketplacePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reachedEnd, setReachedEnd] = useState(false);
+  const endMarkerRef = useRef<HTMLDivElement>(null);
 
   const loadProducts = useCallback(async (nextPage = 1) => {
     setLoading(true);
@@ -52,8 +54,18 @@ export function MarketplacePage() {
     void loadProducts(1);
   }, [availableOnly, loadProducts, query, region]);
 
+  useEffect(() => {
+    const marker = endMarkerRef.current;
+    if (!marker) return;
+    const observer = new IntersectionObserver((entries) => {
+      setReachedEnd(entries[0]?.isIntersecting ?? false);
+    }, { threshold: 0.8 });
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, [loading, products.length]);
+
   return (
-    <section className="page-enter">
+    <section className="page-enter marketplace-page">
       <PageHeading
         title="Le marché, au plus près de vous."
         subtitle="Des récoltes de saison. Des producteurs de confiance."
@@ -101,7 +113,10 @@ export function MarketplacePage() {
           {totalPages > 1 && <div className="pagination"><button className="button button-outline" disabled={page <= 1} onClick={() => void loadProducts(page - 1)}>Précédent</button><span>Page {page} sur {totalPages}</span><button className="button button-outline" disabled={page >= totalPages} onClick={() => void loadProducts(page + 1)}>Suivant <ArrowRight size={15} /></button></div>}
         </>
       )}
-      {!loading && !error && products.length > 0 && <p className="results-caption"><Store size={14} /> {products.length} produit{products.length > 1 ? "s" : ""} affiché{products.length > 1 ? "s" : ""}. Les prix sont fixés par les producteurs.</p>}
+      {!loading && !error && products.length > 0 && <>
+        <p className="results-caption"><Store size={14} /> {products.length} produit{products.length > 1 ? "s" : ""} affiché{products.length > 1 ? "s" : ""}. Les prix sont fixés par les producteurs.</p>
+        <div ref={endMarkerRef} className={`market-end-marker${reachedEnd ? " reached" : ""}`} aria-hidden="true"><span /></div>
+      </>}
     </section>
   );
 }

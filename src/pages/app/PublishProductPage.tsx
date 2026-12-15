@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, MapPin, Sprout } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { agricultureApi, asList, text, type AnnouncementInput, type ApiRecord } from "../../api/agri.api.js";
-import { ErrorState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
+import { PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
 
 const draftKey = "terrea-announcement-draft";
 
@@ -42,6 +43,10 @@ export function PublishProductPage() {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState("");
 
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
   async function loadCategories() {
     setCategoriesLoading(true);
     setCategoriesError("");
@@ -67,6 +72,7 @@ export function PublishProductPage() {
     const { photoName: _photoName, ...draft } = form;
     localStorage.setItem(draftKey, JSON.stringify(draft));
     setDraftSaved(true);
+    toast.success("Brouillon enregistré sur cet appareil.");
     window.setTimeout(() => setDraftSaved(false), 2500);
   }
 
@@ -91,6 +97,7 @@ export function PublishProductPage() {
       };
       const response = await agricultureApi.createAnnouncement(payload, photo);
       localStorage.removeItem(draftKey);
+      toast.success("Votre annonce a été publiée.");
       const created = response !== null && typeof response === "object" ? response as { id?: unknown; annonce?: { id?: unknown } } : {};
       const id = created.annonce?.id ?? created.id;
       if (typeof id === "string") navigate(`/app/annonces/${encodeURIComponent(id)}`, { replace: true });
@@ -109,7 +116,6 @@ export function PublishProductPage() {
         subtitle="Créez votre annonce en quelques minutes. Les champs marqués * sont obligatoires."
         action={<button className="button button-outline" onClick={saveDraft}>{draftSaved ? "Brouillon enregistré" : "Enregistrer le brouillon"}</button>}
       />
-      {error && <ErrorState message={error} />}
       <form className="publish-layout" onSubmit={(event) => void submit(event)}>
         <div className="publish-form-column">
           <section className="panel form-section">

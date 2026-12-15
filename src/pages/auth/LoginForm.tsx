@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   Eye,
   EyeOff,
@@ -30,23 +31,23 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   const [motDePasse, setMotDePasse] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
     Record<string, string[]>
   >({});
   const oauthError = searchParams.get("error");
-  const displayedError =
-    errorMsg ??
-    (oauthError
-      ? oauthError === "access_denied"
-        ? "La connexion Google a été annulée."
-        : "La connexion Google a échoué. Veuillez réessayer."
-      : null);
+  const displayedError = oauthError
+    ? oauthError === "access_denied"
+      ? "La connexion Google a été annulée."
+      : "La connexion Google a échoué. Veuillez réessayer."
+    : null;
+
+  useEffect(() => {
+    if (displayedError) toast.error(displayedError, { id: "auth-oauth-error" });
+  }, [displayedError]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    setErrorMsg(null);
     setFieldErrors({});
     setSubmitting(true);
 
@@ -62,7 +63,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
     } catch (err) {
       const apiErr = err as ApiError;
 
-      setErrorMsg(apiErr.message || "Connexion impossible.");
+      toast.error(apiErr.message || "Connexion impossible.", { id: "auth-login-error" });
 
       if (apiErr.fieldErrors) {
         setFieldErrors(apiErr.fieldErrors);
@@ -73,7 +74,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   }
 
   return (
-    <main className="h-dvh w-full overflow-hidden bg-white lg:grid lg:grid-cols-[46%_54%]">
+    <main className="auth-login-page h-dvh w-full overflow-hidden bg-white lg:grid lg:grid-cols-[46%_54%]">
 
       {/* ========================================
           PARTIE GAUCHE : IDENTITÉ VISUELLE
@@ -136,7 +137,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
           PARTIE DROITE : FORMULAIRE
       ======================================== */}
 
-      <section className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden px-6 py-3 sm:px-12 sm:py-6 lg:px-16 xl:px-20">
+      <section className="auth-login-panel relative flex h-full min-h-0 flex-col justify-between overflow-hidden px-6 py-3 sm:px-12 sm:py-6 lg:px-16 xl:px-20">
 
         {/* Header */}
         <header className="flex items-center justify-between">
@@ -169,7 +170,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
 
         {/* Formulaire centré */}
-        <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col justify-center py-3 sm:py-6">
+        <div className="auth-login-content mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col justify-center py-3 sm:py-6">
 
           {/* Titre */}
           <div className="mb-5">
@@ -190,16 +191,6 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
 
           {/* Erreur globale */}
-          {displayedError && (
-            <div
-              role="alert"
-              className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {displayedError}
-            </div>
-          )}
-
-
           {/* Formulaire */}
           <form
             onSubmit={handleSubmit}

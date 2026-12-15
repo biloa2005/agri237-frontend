@@ -565,3 +565,35 @@ td.transaction-title { color: var(--ink); font-weight: 550; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.market-end-marker { display: flex; height: 12px; align-items: center; justify-content: center; margin: 14px auto 0; }
+.market-end-marker span { width: 26px; height: 4px; border-radius: 999px; background: #b7cbb8; transition: transform .42s cubic-bezier(.2, 1.7, .45, 1), background .25s ease; }
+.market-end-marker.reached span { transform: scale(1.35, 1.7); background: var(--green); }
+.auth-register-content { min-width: 0; }
+
+@media (max-width: 620px) {
+  .modal-backdrop { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .market-end-marker { margin-top: 12px; }
+  .auth-register-panel { min-height: 100dvh; padding: 18px 16px; }
+  .auth-register-content { padding-top: 24px; padding-bottom: 24px; }
+  .modal-card { max-height: calc(100dvh - max(10px, env(safe-area-inset-top))); }
+  .stack-form { gap: 12px; }
+  .form-field input, .form-field select, .form-field textarea { min-height: 46px; }
+  .form-field textarea { min-height: 82px; }
+  .preview-column { grid-row: auto; }
+}
+
+@media (max-width: 620px) and (max-height: 740px) {
+  .auth-login-panel { padding-top: 8px; padding-bottom: 8px; }
+  .auth-login-content { padding-top: 0; padding-bottom: 0; }
+  .auth-login-content > div:first-child { margin-bottom: 10px; }
+  .auth-login-content > div:first-child h2 { font-size: 25px; }
+  .auth-login-content > div:first-child p { margin-top: 6px; }
+  .auth-login-content form.space-y-4 > :not(:first-child) { margin-top: 10px; }
+  .auth-login-content form input:not([type="checkbox"]) { height: 44px; }
+  .auth-login-content form button[type="submit"] { height: 46px; }
+  .auth-login-content > a { height: 46px; }
+  .auth-login-content > .my-4 { margin-block: 9px; }
+  .auth-login-content > .mt-4 { margin-top: 9px; }
+  .auth-login-panel footer { display: none; }
+}

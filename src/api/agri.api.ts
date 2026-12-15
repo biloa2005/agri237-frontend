@@ -30,6 +30,14 @@ export interface CategoryInput {
   description: string;
 }
 
+export interface AdminCreateInput {
+  nom: string;
+  prenom?: string;
+  email: string;
+  telephone?: string;
+  motDePasse: string;
+}
+
 export function asRecord(value: unknown): ApiRecord {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as ApiRecord)
@@ -102,6 +110,36 @@ function queryString(params: Record<string, string | number | undefined>): strin
 }
 
 export const agricultureApi = {
+  getDashboardOverview() {
+    return apiRequest<unknown>("/api/dashboard/overview");
+  },
+  listDashboardUsers(params: Record<string, string | number | undefined> = {}) {
+    return apiRequest<unknown>(`/api/dashboard/users${queryString(params)}`);
+  },
+  getDashboardUser(id: string) {
+    return apiRequest<unknown>(`/api/dashboard/users/${encodeURIComponent(id)}`);
+  },
+  updateDashboardUserStatus(id: string, estActif: boolean) {
+    return apiRequest<unknown>(`/api/dashboard/users/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ estActif }),
+    });
+  },
+  updateDashboardUserRole(id: string, role: "ADMIN" | "USER") {
+    return apiRequest<unknown>(`/api/dashboard/users/${encodeURIComponent(id)}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    });
+  },
+  createDashboardAdmin(input: AdminCreateInput) {
+    return apiRequest<unknown>("/api/dashboard/admins", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+  listDashboardAnnouncements(params: Record<string, string | number | undefined> = {}) {
+    return apiRequest<unknown>(`/api/dashboard/annonces${queryString(params)}`);
+  },
   listCategories() {
     return apiRequest<unknown>("/api/categories");
   },

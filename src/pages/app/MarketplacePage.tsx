@@ -59,11 +59,18 @@ export function MarketplacePage() {
   useEffect(() => {
     const marker = endMarkerRef.current;
     if (!marker) return;
-    const observer = new IntersectionObserver((entries) => {
-      setReachedEnd(entries[0]?.isIntersecting ?? false);
-    }, { threshold: 0.8 });
-    observer.observe(marker);
-    return () => observer.disconnect();
+    const updateReachedEnd = () => {
+      const bounds = marker.getBoundingClientRect();
+      setReachedEnd(bounds.top < window.innerHeight - 80 && bounds.bottom > 0);
+    };
+    window.addEventListener("scroll", updateReachedEnd, { passive: true });
+    window.addEventListener("resize", updateReachedEnd);
+    const initialUpdate = window.setTimeout(updateReachedEnd, 0);
+    return () => {
+      window.clearTimeout(initialUpdate);
+      window.removeEventListener("scroll", updateReachedEnd);
+      window.removeEventListener("resize", updateReachedEnd);
+    };
   }, [loading, products.length]);
 
   return (

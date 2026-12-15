@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, MapPin, MessageCircle, Pencil, ShieldCheck, Sprout, Star, Trash2, X } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, LogIn, MapPin, MessageCircle, Pencil, ShieldCheck, Sprout, Star, Trash2, X } from "lucide-react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { agricultureApi, asList, asRecord, getAnnouncementPhotos, numeric, text, type ApiRecord } from "../../api/agri.api.js";
 import { useAuth } from "../../context/AuthContext.js";
 import { EmptyState, ErrorState, LoadingState, formatCFA, getErrorMessage } from "../../components/app/ui.js";
@@ -18,6 +18,7 @@ function getId(record: ApiRecord) {
 export function ProductDetailPage() {
   const { id = "" } = useParams();
   const { user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [product, setProduct] = useState<ApiRecord>({});
   const [reviews, setReviews] = useState<ApiRecord[]>([]);
@@ -61,7 +62,15 @@ export function ProductDetailPage() {
 
   useEffect(() => { void loadProduct(); }, [loadProduct]);
 
+  function requestSignIn() {
+    navigate("/auth", { state: { from: location } });
+  }
+
   async function contactSeller() {
+    if (!user) {
+      requestSignIn();
+      return;
+    }
     if (!sellerId) {
       setError("Le serveur n’a pas fourni l’identifiant du producteur.");
       return;
@@ -84,6 +93,10 @@ export function ProductDetailPage() {
 
   async function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!user) {
+      requestSignIn();
+      return;
+    }
     if (!sellerId) return;
     setBusy(true);
     setError("");
@@ -184,7 +197,7 @@ export function ProductDetailPage() {
           <p className="detail-price">{formatCFA(numeric(product.prix))}<span> / {text(product.unite, "unité")}</span></p>
           <p className="detail-description">{text(product.description, "Le producteur n’a pas encore ajouté de description.")}</p>
           <div className="detail-specs"><div><span>Producteur</span><strong>{sellerName}</strong></div><div><span>État</span><strong>{product.estDisponible === false ? "Indisponible" : "Disponible"}</strong></div><div><span>Récolte publiée</span><strong>{text(product.createdAt) ? new Date(text(product.createdAt)).toLocaleDateString("fr-FR", { dateStyle: "long" }) : "Annonce Terrea"}</strong></div></div>
-          {!isOwner && <><button className="button button-primary button-full contact-button" onClick={() => void contactSeller()} disabled={busy || product.estDisponible === false}><MessageCircle size={17} /> {busy ? "Ouverture de la conversation…" : "Contacter le producteur"}</button><small className="detail-footnote">Échangez directement avec le producteur avant tout achat.</small></>}
+          {!isOwner && <><button className="button button-primary button-full contact-button" onClick={() => user ? void contactSeller() : requestSignIn()} disabled={busy || product.estDisponible === false}>{user ? <MessageCircle size={17} /> : <LogIn size={17} />} {busy ? "Ouverture de la conversation…" : user ? "Contacter le producteur" : "Se connecter pour contacter"}</button><small className="detail-footnote">Échangez directement avec le producteur avant tout achat.</small></>}
         </div>
       </div>
       <div className="detail-lower-grid">
@@ -195,7 +208,7 @@ export function ProductDetailPage() {
             const ownReview = Boolean(user?.id && authorId === user.id);
             return <article className="review-item" key={reviewId || index}><div className="review-review-top"><div className="review-stars">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={13} fill={star < numeric(review.note) ? "currentColor" : "none"} />)}</div>{ownReview && reviewId && <div className="review-actions"><button className="icon-button" aria-label="Modifier mon avis" onClick={() => { setEditingReviewId(reviewId); setRating(numeric(review.note) || 5); setReviewText(text(review.commentaire)); }}><Pencil size={14} /></button><button className="icon-button danger-action" aria-label="Supprimer mon avis" onClick={() => void removeReview(reviewId)}><Trash2 size={14} /></button></div>}</div><p>{text(review.commentaire, "Aucun commentaire ajouté.")}</p></article>;
           })}
-          {!isOwner && sellerId && <form className="review-form" onSubmit={(event) => void submitReview(event)}><h3>{editingReviewId ? "Modifier mon avis" : "Évaluer ce producteur"}</h3><div className="rating-picker" role="radiogroup" aria-label="Votre note">{[1, 2, 3, 4, 5].map((score) => <button key={score} type="button" aria-label={`${score} étoile${score > 1 ? "s" : ""}`} aria-pressed={rating === score} onClick={() => setRating(score)}><Star size={20} fill={score <= rating ? "currentColor" : "none"} /></button>)}</div><textarea rows={2} value={reviewText} onChange={(event) => setReviewText(event.target.value)} placeholder="Votre commentaire (facultatif)" /><div className="review-form-actions"><button className="button button-outline" type="submit" disabled={busy}>{editingReviewId ? "Mettre à jour mon avis" : "Envoyer mon avis"} <ArrowRight size={15} /></button>{editingReviewId && <button className="text-button" type="button" onClick={() => { setEditingReviewId(""); setReviewText(""); }}>Annuler</button>}</div></form>}
+          {!isOwner && sellerId && (user ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><h3>{editingReviewId ? "Modifier mon avis" : "Évaluer ce producteur"}</h3><div className="rating-picker" role="radiogroup" aria-label="Votre note">{[1, 2, 3, 4, 5].map((score) => <button key={score} type="button" aria-label={`${score} étoile${score > 1 ? "s" : ""}`} aria-pressed={rating === score} onClick={() => setRating(score)}><Star size={20} fill={score <= rating ? "currentColor" : "none"} /></button>)}</div><textarea rows={2} value={reviewText} onChange={(event) => setReviewText(event.target.value)} placeholder="Votre commentaire (facultatif)" /><div className="review-form-actions"><button className="button button-outline" type="submit" disabled={busy}>{editingReviewId ? "Mettre à jour mon avis" : "Envoyer mon avis"} <ArrowRight size={15} /></button>{editingReviewId && <button className="text-button" type="button" onClick={() => { setEditingReviewId(""); setReviewText(""); }}>Annuler</button>}</div></form> : <div className="review-form"><h3>Évaluer ce producteur</h3><p className="muted">Connectez-vous pour partager votre expérience.</p><button className="button button-outline" type="button" onClick={requestSignIn}><LogIn size={15} /> Se connecter pour laisser un avis</button></div>)}
         </section>
         <section className="conservation-detail"><Sprout size={22} /><h2>Achetez en confiance.</h2><p>Échangez avec le producteur pour confirmer la disponibilité, la quantité et les modalités de retrait ou de livraison.</p><button className="text-button" onClick={() => navigate("/app/assistant")}>Conseils de conservation <ArrowRight size={15} /></button></section>
       </div>

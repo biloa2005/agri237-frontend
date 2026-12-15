@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   Eye,
@@ -19,7 +19,7 @@ import {
 
 import {
   useAuth,
-  getRedirectPathByRole,
+  getPostAuthPath,
 } from "../../context/AuthContext.js";
 
 import type { ApiError } from "../../api/client.js";
@@ -30,6 +30,7 @@ interface RegisterFormProps {
 
 export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const { register } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [nom, setNom] = useState("");
@@ -112,7 +113,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         estAgriculteur,
       });
 
-      navigate(getRedirectPathByRole(createdUser.role), {
+      navigate(getPostAuthPath(location.state, createdUser.role), {
         replace: true,
       });
 

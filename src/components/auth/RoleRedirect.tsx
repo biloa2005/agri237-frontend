@@ -9,7 +9,7 @@ export function RoleRedirect() {
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/app" replace />;
   }
 
   return <Navigate to={getRedirectPathByRole(user.role)} replace />;

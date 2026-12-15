@@ -17,6 +17,7 @@ import {
 import { getStoredToken, setStoredToken } from "../api/client.js";
 
 const USER_STORAGE_KEY = "agri_user";
+export const AUTH_RETURN_STORAGE_KEY = "terrea_auth_return";
 
 function getStoredUser(): AuthUser | null {
   const rawUser = localStorage.getItem(USER_STORAGE_KEY);
@@ -47,6 +48,26 @@ function setStoredUser(user: AuthUser | null): void {
 
 export function getRedirectPathByRole(role: UserRole): string {
   return role === "ADMIN" ? "/admin" : "/app";
+}
+
+export function getSafeReturnPath(path: unknown): string | null {
+  return typeof path === "string" && path.startsWith("/") && !path.startsWith("//")
+    ? path
+    : null;
+}
+
+export function getRequestedPath(state: unknown): string | null {
+  if (!state || typeof state !== "object" || !("from" in state)) return null;
+  const from = (state as { from?: { pathname?: unknown; search?: unknown; hash?: unknown } }).from;
+  const pathname = getSafeReturnPath(from?.pathname);
+  if (!pathname) return null;
+  const search = typeof from?.search === "string" ? from.search : "";
+  const hash = typeof from?.hash === "string" ? from.hash : "";
+  return `${pathname}${search}${hash}`;
+}
+
+export function getPostAuthPath(state: unknown, role: UserRole): string {
+  return getRequestedPath(state) ?? getRedirectPathByRole(role);
 }
 
 interface AuthContextValue {

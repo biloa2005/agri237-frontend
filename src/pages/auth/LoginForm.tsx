@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   Eye,
@@ -12,7 +12,9 @@ import {
 
 import {
   useAuth,
-  getRedirectPathByRole,
+  getPostAuthPath,
+  getRequestedPath,
+  AUTH_RETURN_STORAGE_KEY,
 } from "../../context/AuthContext.js";
 
 import { getApiUrl, type ApiError } from "../../api/client.js";
@@ -23,6 +25,7 @@ interface LoginFormProps {
 
 export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -57,7 +60,7 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
         motDePasse,
       });
 
-      navigate(getRedirectPathByRole(loggedUser.role), {
+      navigate(getPostAuthPath(location.state, loggedUser.role), {
         replace: true,
       });
     } catch (err) {
@@ -334,6 +337,11 @@ export function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
           <a
             href={getApiUrl("/api/auth/google")}
+            onClick={() => {
+              const returnPath = getRequestedPath(location.state);
+              if (returnPath) sessionStorage.setItem(AUTH_RETURN_STORAGE_KEY, returnPath);
+              else sessionStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
+            }}
             className="flex h-14 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 text-base font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:shadow-md"
           >
             <svg

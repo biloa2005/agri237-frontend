@@ -2,6 +2,7 @@ import {
   BarChart3,
   ChevronDown,
   CircleHelp,
+  LogIn,
   LogOut,
   MessageCircle,
   Plus,
@@ -87,28 +88,36 @@ export function AppShell() {
           <div className="topbar-mobile-brand"><Sprout size={18} /> terrea</div>
           <div className="breadcrumb">{pageName}</div>
           <div className="topbar-actions">
-            <button type="button" className="farm-switch" title="Profil actif">
-              <Sprout size={18} /><span>{user?.estAgriculteur ? "Mon exploitation" : "Espace acheteur"}</span>
-              <ChevronDown size={15} />
-            </button>
-            <div className="user-menu">
-              <span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span>
-              <span className="user-name">{displayName}</span>
-              <button
-                type="button"
-                className="icon-button logout-button"
-                onClick={logout}
-                aria-label="Se déconnecter"
-                title="Se déconnecter"
-              >
-                <LogOut size={17} />
+            {user ? <>
+              <button type="button" className="farm-switch" title="Profil actif">
+                <Sprout size={18} /><span>{user.estAgriculteur ? "Mon exploitation" : "Espace acheteur"}</span>
+                <ChevronDown size={15} />
               </button>
-            </div>
-            {user?.role === "ADMIN" && (
-              <button type="button" className="icon-button" onClick={() => navigate("/admin")} aria-label="Administration">
-                <Shield size={17} />
-              </button>
-            )}
+              <div className="user-menu">
+                <span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span>
+                <span className="user-name">{displayName}</span>
+                <button
+                  type="button"
+                  className="icon-button logout-button"
+                  onClick={logout}
+                  aria-label="Se déconnecter"
+                  title="Se déconnecter"
+                >
+                  <LogOut size={17} />
+                </button>
+              </div>
+              {user.role === "ADMIN" && (
+                <button type="button" className="icon-button" onClick={() => navigate("/admin")} aria-label="Administration">
+                  <Shield size={17} />
+                </button>
+              )}
+            </> : <button
+              type="button"
+              className="button button-outline button-small"
+              onClick={() => navigate("/auth", { state: { from: location } })}
+            >
+              <LogIn size={16} /> Se connecter
+            </button>}
           </div>
         </header>
         <main className="page-content"><Outlet /></main>

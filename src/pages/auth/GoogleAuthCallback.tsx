@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
+  AUTH_RETURN_STORAGE_KEY,
   getRedirectPathByRole,
+  getSafeReturnPath,
   useAuth,
 } from "../../context/AuthContext.js";
 
@@ -26,7 +28,9 @@ export function GoogleAuthCallback() {
     authRequest.current
       .then((user) => {
         if (active) {
-          navigate(getRedirectPathByRole(user.role), { replace: true });
+          const returnPath = getSafeReturnPath(sessionStorage.getItem(AUTH_RETURN_STORAGE_KEY));
+          sessionStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
+          navigate(returnPath ?? getRedirectPathByRole(user.role), { replace: true });
         }
       })
       .catch(() => {

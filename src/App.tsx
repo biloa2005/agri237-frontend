@@ -31,19 +31,17 @@ export function App() {
 
           <Route
             path="/app"
-            element={
-              <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
-                <DashboardUserPage />
-              </ProtectedRoute>
-            }
+            element={<DashboardUserPage />}
           >
             <Route index element={<MarketplacePage />} />
-            <Route path="finances" element={<FinancesPage />} />
-            <Route path="sante" element={<HealthPage />} />
-            <Route path="messages" element={<MessagesPage />} />
-            <Route path="assistant" element={<AssistantPage />} />
-            <Route path="annonces/new" element={<PublishProductPage />} />
             <Route path="annonces/:id" element={<ProductDetailPage />} />
+            <Route element={<ProtectedRoute allowedRoles={["USER", "ADMIN"]} />}>
+              <Route path="finances" element={<FinancesPage />} />
+              <Route path="sante" element={<HealthPage />} />
+              <Route path="messages" element={<MessagesPage />} />
+              <Route path="assistant" element={<AssistantPage />} />
+              <Route path="annonces/new" element={<PublishProductPage />} />
+            </Route>
           </Route>
 
           <Route

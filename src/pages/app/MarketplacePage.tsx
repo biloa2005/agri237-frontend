@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sprout, Store } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.js";
 import { agricultureApi, asList, asRecord, getAnnouncementPhotos, text, numeric, type ApiRecord } from "../../api/agri.api.js";
 import { AnnouncementImage } from "../../components/app/AnnouncementImage.js";
 import { EmptyState, ErrorState, LoadingState, PageHeading, formatCFA, getErrorMessage } from "../../components/app/ui.js";
@@ -15,6 +16,7 @@ function productImage(product: ApiRecord) {
 
 export function MarketplacePage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [products, setProducts] = useState<ApiRecord[]>([]);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -69,7 +71,7 @@ export function MarketplacePage() {
       <PageHeading
         title="Le marché, au plus près de vous."
         subtitle="Des récoltes de saison. Des producteurs de confiance."
-        action={<button className="button button-primary" onClick={() => navigate("/app/annonces/new")}><span>+</span> Publier un produit</button>}
+        action={<button className="button button-primary" onClick={() => navigate("/app/annonces/new")}><span>+</span> {user ? "Publier un produit" : "Se connecter pour publier"}</button>}
       />
       <div className="market-banner">
         <div><span className="eyebrow">FRAIS, LOCAL ET DE SAISON</span><h2>Le meilleur de nos terres, sans détour.</h2><p>Découvrez les récoltes et échangez directement avec les producteurs.</p></div>

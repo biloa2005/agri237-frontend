@@ -134,7 +134,7 @@ export function DashboardAdminPage() {
       <header className="admin-topbar">
         <div className="admin-brand">
           <span className="admin-brand-mark"><Shield size={20} /></span>
-          <div><strong>Administration</strong><small>Gestion des catégories</small></div>
+          <div><strong>Administration</strong><small>Gestion de la plateforme</small></div>
         </div>
         <div className="admin-top-actions">
           <span className="admin-user">{user?.prenom} {user?.nom}</span>
@@ -157,9 +157,9 @@ export function DashboardAdminPage() {
         {activeView === "overview" && <>
           {overviewError && <ErrorState message={overviewError} onRetry={() => void loadOverview()} />}
           <section className="admin-stats-grid admin-stats-grid-overview" aria-label="Indicateurs de la plateforme">
-            <article className="admin-stat-card"><span><Users size={18} /> Utilisateurs</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalUsers", "totalUtilisateurs", "usersCount", "utilisateursCount", "users", "utilisateurs"]) ?? "—"}</strong><small>Comptes enregistrés</small></article>
-            <article className="admin-stat-card"><span><Megaphone size={18} /> Annonces</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalAnnonces", "totalAnnouncements", "announcementsCount", "annoncesCount", "annonces", "announcements"]) ?? announcementCount ?? "—"}</strong><small>Publications du marché</small></article>
-            <article className="admin-stat-card"><span><Shield size={18} /> Administrateurs</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalAdmins", "adminsCount", "administrateurs"]) ?? "—"}</strong><small>Comptes d’administration</small></article>
+            <article className="admin-stat-card"><span><Users size={18} /> Utilisateurs</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalUsers", "total_users", "totalUtilisateurs", "usersCount", "users_count", "utilisateursCount", "utilisateursTotal", "users", "utilisateurs"]) ?? "—"}</strong><small>Comptes enregistrés</small></article>
+            <article className="admin-stat-card"><span><Megaphone size={18} /> Annonces</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalAnnonces", "totalAnnouncements", "total_annonces", "totalAds", "announcementsCount", "annoncesCount", "annoncesTotal", "annonces", "announcements"]) ?? announcementCount ?? "—"}</strong><small>Publications du marché</small></article>
+            <article className="admin-stat-card"><span><Shield size={18} /> Administrateurs</span><strong>{overviewLoading ? "—" : overviewMetric(overview, ["totalAdmins", "total_admins", "adminsCount", "administrateursCount", "administrateurs"]) ?? "—"}</strong><small>Comptes d’administration</small></article>
             <article className="admin-stat-card"><span><FolderTree size={18} /> Catégories</span><strong>{loading ? "—" : categories.length}</strong><small>Catégories du marché</small></article>
           </section>
         </>}

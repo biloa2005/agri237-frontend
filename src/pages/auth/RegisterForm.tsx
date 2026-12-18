@@ -52,31 +52,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  // Vérification des exigences du mot de passe
-  const passwordRules = [
-    {
-      label: "Au moins 8 caractères",
-      valid: motDePasse.length >= 8,
-    },
-    {
-      label: "Une lettre majuscule",
-      valid: /[A-Z]/.test(motDePasse),
-    },
-    {
-      label: "Une lettre minuscule",
-      valid: /[a-z]/.test(motDePasse),
-    },
-    {
-      label: "Au moins un chiffre",
-      valid: /\d/.test(motDePasse),
-    },
-    {
-      label: "Un caractère spécial (!@#$...)",
-      valid: /[^A-Za-z0-9]/.test(motDePasse),
-    },
-  ];
-
-  const isPasswordValid = passwordRules.every((rule) => rule.valid);
+  const isPasswordValid = motDePasse.length >= 8;
 
   const passwordsMatch =
     confirmation.length > 0 && motDePasse === confirmation;
@@ -89,7 +65,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
     // Validation du mot de passe avant le backend
     if (!isPasswordValid) {
-      toast.error("Votre mot de passe ne respecte pas toutes les exigences de sécurité.", { id: "register-validation-error" });
+      toast.error("Le mot de passe doit contenir au moins 8 caractères.", { id: "register-validation-error" });
       return;
     }
 
@@ -461,6 +437,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   id="reg-password"
                   type={showPassword ? "text" : "password"}
                   required
+                  minLength={8}
                   autoComplete="new-password"
                   value={motDePasse}
                   onChange={(e) => setMotDePasse(e.target.value)}
@@ -488,51 +465,9 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               </div>
 
 
-              {/* EXIGENCES DU MOT DE PASSE */}
-              <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-
-                <p className="mb-3 text-xs font-semibold text-slate-700">
-                  Votre mot de passe doit contenir :
-                </p>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-
-                  {passwordRules.map((rule, index) => (
-                    <div
-                      key={index}
-                      className={`flex items-center gap-2 text-xs transition-colors ${
-                        rule.valid
-                          ? "text-emerald-700"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      {rule.valid ? (
-                        <Check className="h-4 w-4 shrink-0" />
-                      ) : (
-                        <X className="h-4 w-4 shrink-0" />
-                      )}
-
-                      {rule.label}
-                    </div>
-                  ))}
-
-                </div>
-
-                {/* Barre de progression */}
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                  <div
-                    className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-                    style={{
-                      width: `${
-                        (passwordRules.filter((rule) => rule.valid).length /
-                          passwordRules.length) *
-                        100
-                      }%`,
-                    }}
-                  />
-                </div>
-
-              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                8 caractères minimum
+              </p>
 
               {fieldErrors.motDePasse?.[0] && (
                 <p className="mt-1 text-xs text-red-600">
